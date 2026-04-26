@@ -1,0 +1,95 @@
+# tgsave example configuration. Copy to config.toml and edit.
+
+[bot]
+# Bot token from @BotFather.
+token = "REPLACE_WITH_BOT_TOKEN"
+
+# Telegram user IDs allowed to use this bot. Anyone else is silently denied.
+# Get yours by DMing @userinfobot. This list is required (default-deny).
+allowed_user_ids = [123456789]
+
+
+# ---------------------------------------------------------------------------
+# Storage backends. Each must have a unique `name`. Backends defined here can
+# be referenced by `backend = "<name>"` in route rules below.
+
+[[storage]]
+name = "local"
+type = "local"
+path = "/data/tgsave"
+
+# AWS S3 (works with R2 / MinIO / Wasabi via `endpoint`).
+# [[storage]]
+# name = "s3"
+# type = "s3"
+# bucket = "my-bucket"
+# region = "us-east-1"
+# # endpoint = "https://<accountid>.r2.cloudflarestorage.com"   # optional
+# # use_path_style = true                                       # for MinIO
+# access_key_id = "AKIA..."
+# secret_access_key = "..."
+# prefix = "tgsave/"
+
+# WebDAV (Nextcloud, ownCloud, generic). The PUT-only client creates
+# parent collections via MKCOL automatically.
+# [[storage]]
+# name = "nextcloud"
+# type = "webdav"
+# url = "https://cloud.example.com/remote.php/dav/files/alice"
+# username = "alice"
+# password = "app-password"
+# path = "/Telegram"
+
+# Rclone — uses any of rclone's 70+ remotes via `rclone rcat`. Requires
+# `rclone` on $PATH and a configured remote in ~/.config/rclone/rclone.conf
+# (or whatever RCLONE_CONFIG points at).
+# [[storage]]
+# name = "gdrive"
+# type = "rclone"
+# remote = "gdrive"        # the remote name from rclone config
+# path = "/TelegramArchive"
+
+
+# ---------------------------------------------------------------------------
+# Routes. The first matching route wins. `match_kind` is required (use "*"
+# for any). `match_chat` and `match_host` are optional.
+#
+# Recognised kinds:
+#   *               -- catch-all
+#   photo           -- still images sent to the bot
+#   video, video_note, animation
+#   audio, voice
+#   document        -- any file (pdf, zip, ...)
+#   youtube         -- yt-dlp downloads (URL on a YouTube host)
+#   magnet          -- aria2c magnet link
+#   http            -- aria2c plain HTTP/HTTPS URL
+
+[[route]]
+# Catch-all default → local disk.
+match_kind = "*"
+backend = "local"
+
+# Examples (uncomment + edit):
+#
+# [[route]]
+# match_kind = "youtube"
+# backend = "gdrive"
+#
+# [[route]]
+# match_kind = "video"
+# match_chat = [-1001234567890]   # a specific channel/group ID
+# backend = "s3"
+#
+# [[route]]
+# match_kind = "http"
+# match_host = "*.archive.org"
+# backend = "nextcloud"
+
+
+# ---------------------------------------------------------------------------
+# Downloaders. Defaults assume `yt-dlp` and `aria2c` are on $PATH.
+
+[downloaders]
+ytdlp_path = "yt-dlp"
+aria2_path = "aria2c"
+work_dir = "/tmp/tgsave"

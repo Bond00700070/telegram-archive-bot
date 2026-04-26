@@ -1,0 +1,7 @@
+.git
+.github
+data/
+work/
+config.toml
+*.log
+README.md

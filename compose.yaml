@@ -1,0 +1,13 @@
+services:
+  tgsave:
+    build: .
+    image: tgsave:local
+    restart: unless-stopped
+    volumes:
+      - ./config.toml:/etc/tgsave/config.toml:ro
+      - ./data:/data
+      - ./work:/work
+      # If you use rclone, mount its config so the rclone backend works:
+      # - ${HOME}/.config/rclone:/home/tgsave/.config/rclone:ro
+    # Uncomment if you need outbound DNS through your host's resolver:
+    # network_mode: host

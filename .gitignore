@@ -1,0 +1,14 @@
+/tgsave
+/bin/
+/dist/
+/data/
+/work/
+config.toml
+*.log
+.DS_Store
+
+# Go workspace junk
+*.out
+*.test
+go.work
+go.work.sum
